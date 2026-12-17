@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/L.Control.Locate.min.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet-search.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <link rel="stylesheet" href="css/leaflet-measure.css">
+        <title>WebGIS Monitoring Suhu dan Kelembaban Kota Bogor (qgis2web)</title>
+    </head>
+    <body>
+        <div id="map"></div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/L.Control.Locate.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="js/leaflet-measure.js"></script>
+        <script src="js/leaflet-search.js"></script>
+        <script src="data/administrasi_kota_bogor_1.js"></script>
+        <script src="data/radius_pemantauan_2.js"></script>
+        <script src="data/titik_pemantauan_koordinat_3.js"></script>
+        <script>
+        var highlightLayer;
+        function highlightFeature(e) {
+            highlightLayer = e.target;
+            if (e.target.feature.geometry.type === 'LineString' || e.target.feature.geometry.type === 'MultiLineString') {
+                highlightLayer.setStyle({
+                    color: 'rgba(255, 255, 0, 0.7)'
+                });
+            } else {
+                highlightLayer.setStyle({
+                    fillColor: 'rgba(255, 255, 0, 0.7)',
+                    fillOpacity: 0.7
+                });
+            }
+        }
+
+        var map = L.map('map', {
+            zoomControl: false,
+            maxZoom: 22,
+            minZoom: 10
+        }).fitBounds([[-6.685, 106.725], [-6.505, 106.855]]);
+
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com">Leaflet</a> &middot; QGIS');
+
+        var zoomControl = L.control.zoom({ position: 'topleft' }).addTo(map);
+
+        var FullscreenControl = L.Control.extend({
+            options: { position: 'topleft' },
+            onAdd: function () {
+                var container = L.DomUtil.create('div', 'leaflet-bar leaflet-control');
+                var btn = L.DomUtil.create('a', 'fas fa-expand', container);
+                btn.href = '#';
+                btn.title = 'Layar Penuh';
+                btn.style.fontSize = '14px';
+                btn.style.lineHeight = '30px';
+                L.DomEvent.on(btn, 'click', function (e) {
+                    L.DomEvent.stop(e);
+                    var mapEl = document.getElementById('map');
+                    if (!document.fullscreenElement) {
+                        (mapEl.requestFullscreen || document.documentElement.requestFullscreen).call(mapEl);
+                    } else {
+                        document.exitFullscreen();
+                    }
+                });
+                return container;
+            }
+        });
+        map.addControl(new FullscreenControl());
+
+        L.control.locate({ locateOptions: { maxZoom: 19 } }).addTo(map);
+        var measureControl = new L.Control.Measure({
+            position: 'topleft',
+            primaryLengthUnit: 'meters',
+            secondaryLengthUnit: 'kilometers',
+            primaryAreaUnit: 'sqmeters',
+            secondaryAreaUnit: 'hectares'
+        });
+        measureControl.addTo(map);
+        var measureToggle = document.getElementsByClassName('leaflet-control-measure-toggle')[0];
+        if (measureToggle) {
+            measureToggle.innerHTML = '';
+            measureToggle.className += ' fas fa-ruler';
+        }
+
+        var title = new L.Control({ position: 'topleft' });
+        title.onAdd = function () {
+            this._div = L.DomUtil.create('div', 'info');
+            this._div.innerHTML = '<h2>WebGIS Suhu &amp; Kelembaban Kota Bogor</h2><p>Radius Pemantauan 2.000 m</p>';
+            return this._div;
+        };
+        title.addTo(map);
+
+        map.createPane('pane_OSMStandard_0');
+        map.getPane('pane_OSMStandard_0').style.zIndex = 400;
+        var layer_OSMStandard_0 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            pane: 'pane_OSMStandard_0',
+            opacity: 1.0,
+            attribution: '&copy; OpenStreetMap contributors',
+            minZoom: 10,
+            maxZoom: 22
+        }).addTo(map);
+
+        map.createPane('pane_EsriSatellite_0');
+        map.getPane('pane_EsriSatellite_0').style.zIndex = 401;
+        var layer_EsriSatellite_0 = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            pane: 'pane_EsriSatellite_0',
+            opacity: 1.0,
+            attribution: '&copy; Esri World Imagery',
+            minZoom: 10,
+            maxZoom: 22
+        });
+
+        var adminColors = {"Babakan": "rgba(201,154,133,0.4)", "Babakanpasar": "rgba(214,175,161,0.4)", "Balumbangjaya": "rgba(148,157,224,0.4)", "Bantarjati": "rgba(133,226,224,0.4)", "Baranagsiang": "rgba(189,151,205,0.4)", "Batutulis": "rgba(174,144,133,0.4)", "Bojongkerta": "rgba(131,167,159,0.4)", "Bondongan": "rgba(184,217,133,0.4)", "Bubulak": "rgba(191,165,221,0.4)", "Cibadak": "rgba(203,229,199,0.4)", "Cibogor": "rgba(173,168,187,0.4)", "Cibuluh": "rgba(195,175,233,0.4)", "Cikaret": "rgba(120,160,219,0.4)", "Cilendek Barat": "rgba(174,183,165,0.4)", "Cilendek Timur": "rgba(139,167,227,0.4)", "Ciluar": "rgba(163,153,141,0.4)", "Cimahpar": "rgba(168,152,175,0.4)", "Cipaku": "rgba(228,184,207,0.4)", "Ciparigi": "rgba(153,145,223,0.4)", "Ciwaringin": "rgba(178,208,145,0.4)", "Curug": "rgba(168,150,200,0.4)", "Curugmekar": "rgba(157,220,209,0.4)", "Empang": "rgba(230,186,203,0.4)", "Genteng": "rgba(144,230,138,0.4)", "Gudang": "rgba(125,224,159,0.4)", "Gunungbatu": "rgba(218,177,140,0.4)", "Harjasari": "rgba(229,169,142,0.4)", "Katulampa": "rgba(168,175,188,0.4)", "Kayumanis": "rgba(201,186,150,0.4)", "Kebonkalapa": "rgba(167,185,156,0.4)", "Kebonpedes": "rgba(205,174,219,0.4)", "Kedungbadak": "rgba(207,222,139,0.4)", "Kedunghalang": "rgba(197,221,151,0.4)", "Kedungjaya": "rgba(188,233,161,0.4)", "Kedungwaringin": "rgba(140,199,178,0.4)", "Kencana": "rgba(154,221,218,0.4)", "Kertamaya": "rgba(191,168,217,0.4)", "Lawanggintung": "rgba(161,147,159,0.4)", "Loji": "rgba(225,144,233,0.4)", "Margajaya": "rgba(160,191,164,0.4)", "Mekarwangi": "rgba(128,167,202,0.4)", "Menteng": "rgba(211,180,157,0.4)", "Muarasari": "rgba(203,203,180,0.4)", "Mulyaharja": "rgba(202,198,148,0.4)", "Pabaton": "rgba(153,157,161,0.4)", "Pakuan": "rgba(215,211,198,0.4)", "Paledang": "rgba(153,235,204,0.4)", "Pamoyanan": "rgba(174,214,181,0.4)", "Panaragan": "rgba(166,168,147,0.4)", "Pasirjaya": "rgba(185,203,141,0.4)", "Pasirkuda": "rgba(216,146,144,0.4)", "Pasirmulya": "rgba(139,220,150,0.4)", "Rancamaya": "rgba(221,227,184,0.4)", "Ranggamekar": "rgba(196,148,179,0.4)", "Semplak": "rgba(168,216,189,0.4)", "Sempur": "rgba(187,172,200,0.4)", "Sindangbarang": "rgba(230,141,217,0.4)", "Sindangrasa": "rgba(212,154,217,0.4)", "Sindangsari": "rgba(188,174,228,0.4)", "Situgede": "rgba(202,183,144,0.4)", "Sukadamai": "rgba(157,195,150,0.4)", "Sukaresmi": "rgba(178,140,222,0.4)", "Sukasari": "rgba(212,173,194,0.4)", "Tajur": "rgba(217,162,194,0.4)", "Tanah Baru": "rgba(133,220,168,0.4)", "Tanahsareal": "rgba(227,221,194,0.4)", "Tegalega": "rgba(197,165,149,0.4)", "Tegalgundil": "rgba(167,160,199,0.4)"};
+        function pop_administrasi_kota_bogor_1(feature, layer) {
+            layer.on({
+                mouseout: function (e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature
+            });
+            var p = feature.properties;
+            var popupContent = '<table>' +
+                '<tr><th>Kelurahan</th><td>' + (p.NAMOBJ || '-') + '</td></tr>' +
+                '<tr><th>Kecamatan</th><td>' + (p.WADMKC || '-') + '</td></tr>' +
+                '<tr><th>Kota</th><td>' + (p.WADMKK || 'Kota Bogor') + '</td></tr>' +
+                '</table>';
+            layer.bindPopup(popupContent, { maxHeight: 320 });
+        }
+        function style_administrasi_kota_bogor_1_0(feature) {
+            var fill = adminColors[feature.properties.NAMOBJ] || 'rgba(148,163,184,0.4)';
+            return {
+                pane: 'pane_administrasi_kota_bogor_1',
+                opacity: 1,
+                color: 'rgba(71,85,105,0.75)',
+                weight: 1.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: fill,
+                interactive: true
+            };
+        }
+        map.createPane('pane_administrasi_kota_bogor_1');
+        map.getPane('pane_administrasi_kota_bogor_1').style.zIndex = 402;
+        var layer_administrasi_kota_bogor_1 = new L.geoJson(json_administrasi_kota_bogor_1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_administrasi_kota_bogor_1',
+            layerName: 'layer_administrasi_kota_bogor_1',
+            pane: 'pane_administrasi_kota_bogor_1',
+            onEachFeature: pop_administrasi_kota_bogor_1,
+            style: style_administrasi_kota_bogor_1_0
+        }).addTo(map);
+
+        function style_radius_pemantauan_2_0(feature) {
+            var suhu = parseFloat(feature.properties.suhu);
+            var fillColor = 'rgba(253,174,97,0.55)';
+            var strokeColor = 'rgba(190,105,25,0.95)';
+            if (!isNaN(suhu)) {
+                if (suhu < 26.0) {
+                    fillColor = 'rgba(43,131,186,0.55)';
+                    strokeColor = 'rgba(24,78,119,0.95)';
+                } else if (suhu > 30.0) {
+                    fillColor = 'rgba(215,25,28,0.55)';
+                    strokeColor = 'rgba(135,15,18,0.95)';
+                }
+            }
+            return {
+                pane: 'pane_radius_pemantauan_2',
+                opacity: 1,
+                color: strokeColor,
+                weight: 2.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: fillColor,
+                interactive: true
+            };
+        }
+
+        function resolveFotoPath(raw) {
+            if (!raw) return '';
+            var file = String(raw).split('/').pop().split('\\').pop();
+            return 'images/' + file;
+        }
+
+        function pop_radius_pemantauan_2(feature, layer) {
+            layer.on({
+                mouseout: function (e) {
+                    for (var i in e.target._eventParents) {
+                        if (typeof e.target._eventParents[i].resetStyle === 'function') {
+                            e.target._eventParents[i].resetStyle(e.target);
+                        }
+                    }
+                },
+                mouseover: highlightFeature
+            });
+            var p = feature.properties;
+            var imgSrc = resolveFotoPath(p.foto);
+            var popupContent = '<table>' +
+                '<tr><th>Titik</th><td><strong>' + (p.nama || '-') + '</strong></td></tr>' +
+                '<tr><th>Kelurahan</th><td>' + (p.kelurahan || '-') + '</td></tr>' +
+                '<tr><th>Kecamatan</th><td>' + (p.kecamatan || '-') + '</td></tr>' +
+                '<tr><th>Jarak ke Jalan</th><td>' + (p.jarak_jln !== undefined ? p.jarak_jln + ' m' : '-') + '</td></tr>' +
+                '<tr><th>Suhu</th><td>' + (p.suhu !== undefined ? p.suhu + ' °C' : '-') + '</td></tr>' +
+                '<tr><th>Kelembaban</th><td>' + (p.kelembaban !== undefined ? p.kelembaban + ' %' : '-') + '</td></tr>' +
+                '<tr><th>Koordinat</th><td>' + p.ycoord + ', ' + p.xcoord + '</td></tr>' +
+                '</table>' +
+                (imgSrc ? '<img class="popup-station-img" src="' + imgSrc + '" alt="' + (p.nama || 'Foto Stasiun') + '" />' : '');
+            layer.bindPopup(popupContent, { maxHeight: 420 });
+        }
+
+        map.createPane('pane_radius_pemantauan_2');
+        map.getPane('pane_radius_pemantauan_2').style.zIndex = 403;
+        var layer_radius_pemantauan_2 = new L.geoJson(json_radius_pemantauan_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_radius_pemantauan_2',
+            layerName: 'layer_radius_pemantauan_2',
+            pane: 'pane_radius_pemantauan_2',
+            onEachFeature: pop_radius_pemantauan_2,
+            style: style_radius_pemantauan_2_0
+        }).addTo(map);
+
+        map.createPane('pane_titik_pemantauan_koordinat_3');
+        map.getPane('pane_titik_pemantauan_koordinat_3').style.zIndex = 404;
+        var layer_titik_pemantauan_koordinat_3 = new L.geoJson(json_titik_pemantauan_koordinat_3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_titik_pemantauan_koordinat_3',
+            layerName: 'layer_titik_pemantauan_koordinat_3',
+            pane: 'pane_titik_pemantauan_koordinat_3',
+            pointToLayer: function (feature, latlng) {
+                return L.circleMarker(latlng, {
+                    radius: 6,
+                    color: '#0f172a',
+                    weight: 2,
+                    fillColor: '#ffffff',
+                    fillOpacity: 1
+                });
+            },
+            onEachFeature: function (feature, layer) {
+                var p = feature.properties;
+                layer.bindTooltip(p.nama + ' (' + p.suhu + ' °C)', { direction: 'top', offset: [0, -6] });
+            }
+        }).addTo(map);
+
+        // Address geocoder search (Photon)
+        if (L.Control && L.Control.Photon) {
+            new L.Control.Photon({
+                url: 'https://photon.komoot.io/api/?',
+                placeholder: 'Cari alamat di Bogor...',
+                position: 'topright'
+            }).addTo(map);
+        }
+
+        // Layer Tree control
+        var overlaysTree = [
+            { label: '<span class="legend-swatch" style="background:#ffffff;border-radius:50%;"></span> Titik Pemantauan', layer: layer_titik_pemantauan_koordinat_3 },
+            { label: 'Radius Pemantauan (2 km)<br>' +
+                      '&nbsp;&nbsp;<span class="legend-swatch" style="background:rgba(43,131,186,0.7);"></span> Sejuk (&lt; 26 °C)<br>' +
+                      '&nbsp;&nbsp;<span class="legend-swatch" style="background:rgba(253,174,97,0.7);"></span> Normal (26–30 °C)<br>' +
+                      '&nbsp;&nbsp;<span class="legend-swatch" style="background:rgba(215,25,28,0.7);"></span> Hangat (&gt; 30 °C)',
+               layer: layer_radius_pemantauan_2 },
+            { label: '<span class="legend-swatch" style="background:rgba(148,163,184,0.4);"></span> Administrasi Kota Bogor', layer: layer_administrasi_kota_bogor_1 },
+            { label: 'Basemap', children: [
+                { label: 'OpenStreetMap', layer: layer_OSMStandard_0, radioGroup: 'bm' },
+                { label: 'Esri Satellite', layer: layer_EsriSatellite_0, radioGroup: 'bm' }
+            ]}
+        ];
+        var lay = L.control.layers.tree(null, overlaysTree, { collapsed: false });
+        lay.addTo(map);
+
+        // Search by point name
+        map.addControl(new L.Control.Search({
+            layer: layer_titik_pemantauan_koordinat_3,
+            propertyName: 'nama',
+            initial: false,
+            hideMarkerOnCollapse: true,
+            textPlaceholder: 'Cari titik pemantauan...'
+        }));
+        </script>
+    </body>
+</html>

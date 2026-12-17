@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Home | Monitoring Suhu dan Kelembaban Kota Bogor</title>
+  </head>
+  <body>
+    <div class="container">
+      <aside id="sidebar">
+        <div class="sidebar-head">
+          <div class="sidebar-title">
+            <button id="toggle-btn" aria-label="Toggle Sidebar">☰</button>
+            <h2>My WebGIS</h2>
+          </div>
+          <div class="sidebar-subtitle">
+            <p>Sistem Monitoring Suhu dan Kelembaban di Kota Bogor</p>
+          </div>
+        </div>
+        <ul>
+          <li>
+            <a href="index.html" class="active">🏠<span class="nav-labels">Home</span></a>
+          </li>
+          <li>
+            <a href="maps.html">🗺️<span class="nav-labels">Maps</span></a>
+          </li>
+          <li>
+            <a href="about.html">👤<span class="nav-labels">About</span></a>
+          </li>
+        </ul>
+      </aside>
+      <main>
+        <section class="hero">
+          <div class="overlay"></div>
+          <div class="hero-content">
+            <h1>Monitoring Suhu dan Kelembaban</h1>
+            <p class="subtitle">
+              Solusi berbasis teknologi untuk Kota Bogor menggunakan QGIS.
+            </p>
+            <a href="maps.html" class="cta-button">Lihat Peta</a>
+          </div>
+        </section>
+
+        <section class="sensors">
+          <h2>Sensor yang Digunakan</h2>
+          <div class="sensor-list">
+            <div class="sensor-item">
+              <img
+                src="https://tokoteknologi.co.id/resources/image/18/c1/f.jpg"
+                alt="DHT22"
+                class="sensor-icon"
+              />
+              <h3>DHT22</h3>
+              <p>Sensor untuk memantau suhu dan kelembaban secara akurat.</p>
+            </div>
+            <div class="sensor-item">
+              <img
+                src="https://tokoteknologi.co.id/resources/image/18/bf/6.jpg"
+                alt="GPS NEO 6M"
+                class="sensor-icon"
+              />
+              <h3>GPS NEO 6M</h3>
+              <p>Sensor GPS untuk menentukan lokasi dengan presisi tinggi.</p>
+            </div>
+            <div class="sensor-item">
+              <img
+                src="https://raharja.ac.id/wp-content/uploads/2021/11/ESP32-Module.png"
+                alt="ESP32"
+                class="sensor-icon"
+              />
+              <h3>ESP32</h3>
+              <p>Microcontroller untuk pengelolaan data dan komunikasi IoT.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section Titik Pemantauan -->
+        <section class="monitoring-points">
+          <h2>Titik Pemantauan</h2>
+          <div class="monitoring-cards">
+            <div class="card">
+              <img
+                src="images/titik1_mulyaharja.png"
+                alt="Stasiun Pemantauan Titik 1 Mulyaharja"
+                class="stasiun-thumbnail"
+              />
+              <h3>Titik 1: <span id="residental1">Mulyaharja</span></h3>
+              <div class="point-contents">
+                <div class="point-coordinate">
+                  <p>Latitude: <span id="lat1">-6.654252</span></p>
+                  <p>Longitude: <span id="long1">106.772471</span></p>
+                </div>
+                <a class="gotomaps" target="_blank" href="https://www.google.com/maps?q=-6.654252,106.772471" id="go-to-maps1" title="Buka di Google Maps">🗺️</a>
+              </div>
+            </div>
+
+            <div class="card">
+              <img
+                src="images/titik2_ciluar.png"
+                alt="Stasiun Pemantauan Titik 2 Ciluar"
+                class="stasiun-thumbnail"
+              />
+              <h3>Titik 2: <span id="residental2">Ciluar</span></h3>
+              <div class="point-contents">
+                <div class="point-coordinate">
+                  <p>Latitude: <span id="lat2">-6.560175</span></p>
+                  <p>Longitude: <span id="long2">106.824212</span></p>
+                </div>
+                <a class="gotomaps" target="_blank" href="https://www.google.com/maps?q=-6.560175,106.824212" id="go-to-maps2" title="Buka di Google Maps">🗺️</a>
+              </div>
+            </div>
+
+            <div class="card">
+              <img
+                src="images/titik3_situgede.png"
+                alt="Stasiun Pemantauan Titik 3 Situgede"
+                class="stasiun-thumbnail"
+              />
+              <h3>Titik 3: <span id="residental3">Situgede</span></h3>
+              <div class="point-contents">
+                <div class="point-coordinate">
+                  <p>Latitude: <span id="lat3">-6.554917</span></p>
+                  <p>Longitude: <span id="long3">106.745107</span></p>
+                </div>
+                <a class="gotomaps" target="_blank" href="https://www.google.com/maps?q=-6.554917,106.745107" id="go-to-maps3" title="Buka di Google Maps">🗺️</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section Lokasi dan Google Maps -->
+        <section class="location">
+          <h2>Lokasi Kantor Pusat</h2>
+          <div class="location-content">
+            <div class="map-container">
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3963.381716630867!2d106.80979187393912!3d-6.599393064509932!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69c5d97d3764c3%3A0xd56ba6305181755c!2sUniversitas%20Pakuan!5e0!3m2!1sid!2sid!4v1734570592136!5m2!1sid!2sid"
+                width="100%"
+                height="450"
+                style="border: 0"
+                allowfullscreen=""
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
+            <div class="contact-info">
+              <div>
+                <h3>Universitas Pakuan</h3>
+                <p>
+                  <strong>Alamat:</strong> Jl. Pakuan, RT.02/RW.06, Tegallega,
+                  Kecamatan Bogor Tengah, Kota Bogor, Jawa Barat 16129
+                </p>
+                <p><strong>Pengembang:</strong> Riya Ratnasari (065124028)</p>
+              </div>
+
+              <div>
+                <a
+                  class="hub-button"
+                  target="_blank"
+                  href="mailto:?subject=Tanya%20Stasiun%20Pemantauan%20WebGIS&body=Halo%20Riya,%20saya%20ingin%20mengetahui%20lebih%20lanjut%20tentang%20WebGIS%20Kota%20Bogor."
+                  >Hubungi via Email</a
+                >
+                <br />
+                <a class="hub-button" href="maps.html">Buka Peta Monitoring</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+          <p>&copy; 2026 Monitoring Suhu dan Kelembaban | Kota Bogor — Riya Ratnasari (065124028)</p>
+          <p>Sistem Informasi Geografis — Ilmu Komputer FMIPA Universitas Pakuan</p>
+        </footer>
+      </main>
+    </div>
+
+    <script src="js/thingspeak-config.js"></script>
+    <script>
+      async function loadHomeCards() {
+        if (!window.WEBGIS_POINTS) return;
+        for (var i = 0; i < window.WEBGIS_POINTS.length; i++) {
+          var pt = window.WEBGIS_POINTS[i];
+          var live = await window.fetchPointData(pt);
+          var latEl = document.getElementById("lat" + pt.id);
+          var lonEl = document.getElementById("long" + pt.id);
+          var linkEl = document.getElementById("go-to-maps" + pt.id);
+          var resEl = document.getElementById("residental" + pt.id);
+
+          if (latEl) latEl.innerText = live.lat;
+          if (lonEl) lonEl.innerText = live.lon;
+          if (linkEl) linkEl.href = "https://www.google.com/maps?q=" + live.lat + "," + live.lon;
+
+          var loc = await window.reverseGeocode(live.lat, live.lon, pt.kelurahan + ", " + pt.kecamatan);
+          if (resEl) resEl.innerText = loc.shortName;
+        }
+      }
+
+      loadHomeCards();
+
+      const sidebar = document.getElementById("sidebar");
+      const toggleBtn = document.getElementById("toggle-btn");
+      sidebar.classList.toggle("collapsed");
+      document.querySelector("main").classList.toggle("collapsed");
+
+      toggleBtn.addEventListener("click", () => {
+        sidebar.classList.toggle("collapsed");
+        document.querySelector("main").classList.toggle("collapsed");
+      });
+    </script>
+  </body>
+</html>

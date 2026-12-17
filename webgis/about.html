@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+    <title>About | Monitoring Suhu dan Kelembaban Kota Bogor</title>
+  </head>
+  <body>
+    <div class="about-container">
+      <aside id="sidebar">
+        <div class="sidebar-head">
+          <div class="sidebar-title">
+            <button id="toggle-btn" aria-label="Toggle Sidebar">☰</button>
+            <h2>My WebGIS</h2>
+          </div>
+          <div class="sidebar-subtitle">
+            <p>Sistem Monitoring Suhu dan Kelembaban di Kota Bogor</p>
+          </div>
+        </div>
+        <ul>
+          <li>
+            <a href="index.html">🏠<span class="nav-labels">Home</span></a>
+          </li>
+          <li>
+            <a href="maps.html">🗺️<span class="nav-labels">Maps</span></a>
+          </li>
+          <li>
+            <a href="about.html" class="active">👤<span class="nav-labels">About</span></a>
+          </li>
+        </ul>
+      </aside>
+      <main>
+        <section class="about-content">
+          <h1>About Developer</h1>
+          <ul class="profile">
+            <li>
+              <img
+                src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><rect width='120' height='120' rx='60' fill='%23007bff'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-size='44' font-weight='bold'>RR</text></svg>"
+                alt="Riya Ratnasari"
+              />
+              <h3>Riya Ratnasari</h3>
+              <p><strong>NPM:</strong> 065124028</p>
+              <p><strong>Program Studi:</strong> S1 Ilmu Komputer — FMIPA Universitas Pakuan</p>
+              <p><strong>Mata Kuliah:</strong> Sistem Informasi Geografis (SIG)</p>
+              <p>
+                <strong>Peran:</strong> Analisis Spasial QGIS, Integrasi Simulasi IoT (ESP32, DHT22, GPS NEO-6M via Wokwi &amp; ThingSpeak), dan Pengembangan WebGIS Kota Bogor.
+              </p>
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+    <script src="js/thingspeak-config.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
